@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Timetable Entry</title>
+    <link rel="stylesheet" href="{% static 'timetable/styles.css' %}">
+</head>
+<body>
+    <header class="topbar"><div class="brand"><div class="brand-mark">TT</div><div><h1>University Timetable</h1><p>Schedule Management</p></div></div></header>
+    <main class="page">
+        <section class="confirm-card">
+            <h2>Delete class?</h2>
+            <p>Remove <strong>{{ entry.course.code }} – {{ entry.course.title }}</strong> from the timetable?</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions" style="justify-content:center"><button class="btn btn-danger" type="submit">Delete</button><a class="btn btn-light" href="{% url 'timetable_list' %}">Cancel</a></div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

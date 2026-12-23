@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Timetable</title>
+    <link rel="stylesheet" href="{% static 'timetable/styles.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">TT</div>
+            <div><h1>University Timetable</h1><p>Weekly Academic Schedule</p></div>
+        </div>
+        <div class="top-actions">
+            {% if user.is_staff %}<a class="btn btn-light" href="{% url 'timetable_create' %}">+ Add class</a>{% endif %}
+            {% if user.is_authenticated %}<a class="btn btn-light" href="{% url 'admin:index' %}">Admin</a>{% else %}<a class="btn btn-light" href="{% url 'admin:login' %}">Sign in</a>{% endif %}
+        </div>
+    </header>
+
+    <main class="page">
+        {% if messages %}<ul class="messages">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+        <div class="toolbar">
+            <div><h2>Class Timetable</h2><p>View lectures scheduled from Monday to Friday</p></div>
+            <form class="filters" method="get">
+                <div><label for="department">Department</label><select name="department" id="department">
+                    <option value="">All departments</option>
+                    {% for department in departments %}<option value="{{ department.pk }}" {% if selected_department == department.pk|stringformat:'s' %}selected{% endif %}>{{ department.name }}</option>{% endfor %}
+                </select></div>
+                <div><label for="level">Level</label><select name="level" id="level">
+                    <option value="">All levels</option>
+                    {% for value, label in levels %}<option value="{{ value }}" {% if selected_level == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select></div>
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </form>
+        </div>
+
+        <section class="timetable">
+            {% for day, entries in timetable.items %}
+            <div class="day-column">
+                <div class="day-heading">{{ day }}</div>
+                {% for entry in entries %}
+                <article class="class-card">
+                    <div class="time">{{ entry.start_time|time:"H:i" }} – {{ entry.end_time|time:"H:i" }}</div>
+                    <h3>{{ entry.course.code }}</h3>
+                    <p>{{ entry.course.title }}</p>
+                    <p class="venue">{{ entry.venue.name }}</p>
+                    <p>{{ entry.department.name }} · {{ entry.level }} Level</p>
+                    {% if user.is_staff %}<div class="card-actions"><a href="{% url 'timetable_edit' entry.pk %}">Edit</a><a class="delete" href="{% url 'timetable_delete' entry.pk %}">Delete</a></div>{% endif %}
+                </article>
+                {% empty %}<div class="empty-day">No classes scheduled</div>{% endfor %}
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>
